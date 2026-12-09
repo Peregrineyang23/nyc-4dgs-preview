@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#172d28"><link rel="icon" href="data:,">
+<title>第五大道 · Pharos 场景实验室</title><link rel="stylesheet" href="./studio.css"><script type="module" src="./studio.mjs"></script>
+<script>if(!navigator.serviceWorker.controller){const u=new URL("/nyc-4dgs-preview/",location.origin);u.search=location.search;u.hash=location.hash;location.replace(u.href)}</script></head><body>
+<header class="top"><div class="top-inner"><a class="brand" href="#preview"><i aria-hidden="true"></i> PHAROS <span>场景实验室</span></a><nav aria-label="主导航"><a href="#preview">场景预览</a><a href="#skill">技能手册</a><a href="#methods">方法对照</a><a href="#history">迭代记录</a></nav><button id="language" lang="en" aria-label="Switch to English">English</button></div></header>
+<main>
+<section id="preview" class="page">
+<div class="intro"><div><p class="location" lang="en">NEW YORK CITY <span>/</span> MANHATTAN</p><h1>第五大道<span class="middot"> · </span>街景重建</h1><p class="sub">8K 全景原片的 30 秒路线，沿实拍轨迹核对重建结果。</p></div><a class="textlink" href="#skill">查看重建方法 ↗</a></div>
+<div class="workspace">
+<article class="card player" id="player"><header class="card-head"><div class="seg" aria-label="场景快捷入口"><button id="teslaScene">蓝色 Tesla 跟车</button><button id="openingCompare">全景与重建对照</button></div><button id="full" class="tool" title="全屏预览" aria-label="全屏预览">⛶ 全屏</button></header>
+<div class="stage split" id="stage">
+<div class="pane" id="sourcePane"><span class="caption" id="sourceCaption">原片 · 前向</span><video id="sourceVideo" preload="metadata" muted playsinline poster="./media/source-start.webp"></video><canvas id="sourceSphere" hidden tabindex="0" aria-label="原片环视"></canvas></div>
+<div class="pane" id="scenePane"><span class="caption accent" id="sceneCaption">重建</span><video id="sceneVideo" preload="metadata" muted playsinline poster="./media/reconstruction-start.webp"></video><canvas id="sceneSphere" hidden tabindex="0" aria-label="重建环视"></canvas><div id="nativeHost"></div><div id="loadState" role="status" hidden></div></div>
+</div>
+<div class="orbit-bar" id="orbitTools" hidden><span>拖动环视 · 滚轮或双指缩放</span><span id="linked">视角已同步</span><button id="resetLook" class="tool">回正</button></div>
+<div class="transport"><button id="play" class="play" aria-label="播放">▶</button><output id="clock">00:00.0</output><input type="range" min="0" max="30" step=".04" value="0" id="scrub" aria-label="路线时间"><span class="total">00:30</span><button id="loop" class="tool" aria-pressed="false" title="循环播放">循环</button></div>
+<div class="marks"><span>跳至机位</span><button data-time="0">起点 <b>00:00</b></button><button data-time="15">街段 <b>00:15</b></button><button data-time="30">终点 <b>00:30</b></button></div>
+</article>
+<aside class="card inspector"><div class="panel"><div class="sidehead"><h2>场景版本</h2><button class="textbutton" id="browse">版本列表 ↗</button></div><p class="versionline"><span class="dot"></span><span id="versionFlag"></span></p><h3 id="versionTitle"></h3><p class="muted" id="versionNote"></p><a id="photoComparison" class="textlink" hidden target="_blank" rel="noopener">实拍与重建静态对照 ↗</a></div>
+<div class="panel" id="repairPanel"><h2>重建内容</h2><label class="row">首帧天空与路面修复<input id="repair" type="checkbox" role="switch" checked></label><p class="footnote">切换同一机位的修复前后画面。</p></div>
+<div class="panel"><h2>预览设置</h2><div class="seg" id="layouts" aria-label="预览布局"><button data-layout="scene">重建</button><button data-layout="split">并排对照</button><button data-layout="source">原片</button></div><label class="row" id="sourceChoice">原片视角<select id="sourceMode"><option value="front">前向透视</option><option value="360">360° 展开</option></select></label><label class="row">画面标签<input type="checkbox" role="switch" id="labels" checked></label><div id="nativeSettings" hidden>
+<label class="row">重建视角<select id="camera"><option value="chase">跟随车辆</option><option value="free">自由视角</option><option id="signalFocus" value="signal" hidden>首帧高位灯特写</option><option value="hood" hidden>车头 · 与原片同步</option></select></label><label class="row">场景组合<select id="representation"><option value="hybrid">混合场景</option><option value="gaussian" hidden disabled>本版高斯组件</option><option value="original">原始 GS</option><option value="strict">同高替换</option><option value="footprint">路口与建筑修复</option><option value="meshOnly">仅静态网格</option></select></label>
+<label class="row">显示车辆<input type="checkbox" role="switch" id="car"></label><label class="row">高斯组件<input type="checkbox" role="switch" id="gs"></label>
+<label class="row" id="nativeSkyRow">天空与背景<input id="nativeSky" type="checkbox" role="switch"></label><details id="layerBox"><summary>场景图层 <span id="layerCount"></span></summary><div id="layerList"></div><p class="footnote">灰色图层由当前场景组合锁定。</p></details><a id="nativeLink" class="textlink" target="_blank" rel="noopener">完整原生控制 ↗</a></div>
+<p id="syncNote" class="footnote"></p></div>
+<div class="panel media-info"><span>原片时间码</span><b id="sourceTime">00:20.020</b></div></aside>
+</div><p class="status" role="status" id="status"></p>
+</section>
+<section id="skill" class="page doc" hidden><p class="location">工作流 / 技能手册</p><h1>全景街景重建</h1><p class="lead">用不同车位提供的视差恢复静态街景，以独立留出的实拍视角检验几何与外观。</p>
+<figure class="wide-photo"><img src="./media/panorama.webp" alt="第五大道原始全景的等距柱状展开图"><figcaption>纽约第五大道 · 原片 20.020 秒 · 360° 等距柱状展开</figcaption></figure>
+<div class="docgrid"><section class="paper"><h2>输入与交付</h2><p>可使用具有位置变化的全景照片序列或移动拍摄的 360° 视频。本项目已在纽约 8K 视频上验证。单张全景可提供方向和外观，几何深度还需要其他机位或深度先验。</p><p>输出包括相机轨迹、高斯点云 PLY、独立视角评估和预览媒体。当前候选重建静态环境，时间轴驱动相机。车辆与行人作为遮挡处理；独立动态目标的时变建模仍待验证。</p></section>
+<section class="paper"><h2>本机执行</h2><p>RTX 4070 Laptop 负责语义分割、测深、高斯拟合和光栅化。原片以硬件解码，移动端预览使用 H.264 MP4；静态封面使用 WebP。</p><p>本机技能 nyc360-reconstruct 可从原片复跑。前三次中位加速 100.61 倍，计入两次技能入口复测后为 98.92 倍。首帧固定机位超过同机参考，天空仍有残点。</p><a class="textlink" href="#history">查看验证进度 →</a></section></div>
+<section class="paper"><h2>从原片到场景</h2><ol class="steps">
+<li><b>投影与留出</b><span>读取时间戳，将全景投为 12 个已标定方向。按全景时刻留出验证组，避免同一张全景的另一个方向进入几何拟合。</span></li>
+<li><b>轨迹与静态掩膜</b><span>跟踪跨时刻特征并联合优化相机。屏蔽拍摄车辆、行人和交通工具，用重叠方向核对容易过曝的天空。</span></li>
+<li><b>多视角测深</b><span>在不同车位做立体匹配，用双向光流和多视角颜色一致性检查深度。从后向照片寻找车辆驶过后露出的地面。</span></li>
+<li><b>高斯与纹理</b><span>用测得表面初始化高斯，先拟合起始街段，再联合优化。实拍可支持的道路优先贴图，少量缺口使用可追溯的纹理插值。</span></li>
+<li><b>复核与发布准备</b><span>用 11 个留出时刻、132 个方向比较静态误差，再检查天空、车前暗块、斑马线和漂浮。按镜头导出轻量预览，保留原始点云用于交互。</span></li>
+</ol></section>
+<section class="paper"><h2>遮挡后的街面</h2><p>将路缘和店面的同一位置投回多个车位，用至少三个清晰曝光还原纹理，再用其他机位比较边缘。V204 在本机 CPU 上完成了 83 组遮挡区对照。</p><p>固定几何后，复用射线权重导出完整点云的中位耗时从 35.90 秒降到 5.35 秒。首次建表并导出为 35.81 秒。</p><a class="textlink" href="./native-fixtures/revealed-street-scene/reveal.jpg" target="_blank" rel="noopener">实拍与重建静态对照 ↗</a></section></section>
+<section id="methods" class="page doc" hidden><p class="location">研究 / 方法对照</p><h1>街景重建方法</h1><p class="lead">按输入、场景表示和运动处理方式选择技术路线。此处的本机计时仅适用于第五大道片段。</p><div class="paper tablewrap"><table><thead><tr><th>方法</th><th>输入及表示</th><th>对本项目的意义</th></tr></thead><tbody>
+<tr><th>3DGS<br><a href="https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/" target="_blank" rel="noopener">作者项目 ↗</a></th><td>标定的多视角照片，以稀疏点初始化各向异性高斯，交替优化和增密。</td><td>适合静态建筑与道路。街景中行人和车辆需要单独建模或屏蔽。</td></tr>
+<tr><th>4D Gaussian Splatting<br><a href="https://guanjunwu.github.io/4dgs/" target="_blank" rel="noopener">作者项目 ↗</a></th><td>以高斯和随时间变化的形变场建模动态场景。</td><td>可用于后续保留运动目标的分支，需验证单车全景对遮挡及运动的约束。</td></tr>
+<tr><th>InstantSplat<br><a href="https://instantsplat.github.io/" target="_blank" rel="noopener">作者项目 ↗</a></th><td>从稀疏视图估计初始几何和相机，再联合优化场景。</td><td>可参考其快速初始化；单时刻的全景裁片共用光心，需要引入其他车位。</td></tr>
+<tr><th>PanSplat<br><a href="https://github.com/chengzhag/PanSplat" target="_blank" rel="noopener">作者项目 ↗</a></th><td>前馈预测高分辨率全景高斯，官方示例使用室内全景数据。</td><td>与 360° 输入直接匹配。室外街道泛化、远楼精度及笔记本显存仍需实测。</td></tr>
+<tr><th>第五大道本地流程</th><td>全景轨迹、多视角测深、静态分割及短程高斯拟合。</td><td>原片、模型和留出复核均在本机。可分别追踪导出耗时、车前暗块和天空误分。</td></tr>
+</tbody></table></div></section>
+<section id="history" class="page doc" hidden><p class="location">研究 / 迭代记录</p><h1>工作流如何演进</h1><p class="lead">原生交互版本与独立首帧实验分别记录。候选的编号和导出速度都不能替代画质复核。</p>
+<div class="history-list">
+<article><small>V214 · 2026.12.07</small><h2>遮挡后的店面与隔离墩</h2><p>在 17.5 秒查看行人经过的隔离墩，沿线对照货车后方的店面、路缘和铺装。</p><a class="textlink" href="./native-fixtures/disoccluded-street-scene/barriers.jpg" target="_blank" rel="noopener">查看隔离墩近照 ↗</a> · <a class="textlink" href="./native-fixtures/disoccluded-street-scene/comparison.jpg" target="_blank" rel="noopener">查看街景静态对照 ↗</a></article>
+<article><small>V213 · 2026.12.07</small><h2>高位灯吊线与楼窗</h2><p>在首帧对照两组灯壳、吊线和后方窗格，拖到 2.5 秒查看遮光罩之间的开口。</p><a class="textlink" href="./native-fixtures/signal-hardware-scene/comparison.jpg" target="_blank" rel="noopener">查看信号灯静态对照 ↗</a></article>
+<article><small>V212 · 2026.12.07</small><h2>斑马线与沿街橱窗</h2><p>对照起点斑马线与行人岛弧边，在 27.5 秒查看隔离墩后的橱窗。</p><a class="textlink" href="./native-fixtures/crosswalk-scene/comparison.jpg" target="_blank" rel="noopener">查看路面静态对照 ↗</a> · <a class="textlink" href="./native-fixtures/crosswalk-scene/storefront.jpg" target="_blank" rel="noopener">查看沿街橱窗对照 ↗</a></article>
+<article><small>V211 · 2026.12.07</small><h2>行人信号灯与街角立面</h2><p>在 15.5 至 17.5 秒对照行人信号灯、单行道牌和灯后的街角。</p><a class="textlink" href="./native-fixtures/pedestrian-signal-scene/comparison.jpg" target="_blank" rel="noopener">查看行人灯静态对照 ↗</a></article>
+<article><small>V210 · 2026.12.06</small><h2>高位灯侧面与玻璃立面</h2><p>在 2.5 秒查看两组灯壳之间的玻璃楼面，以及三层遮光罩之间露出的天空。</p><a class="textlink" href="./native-fixtures/side-signal-scene/comparison.jpg" target="_blank" rel="noopener">查看高位灯近照 ↗</a> · <a class="textlink" href="./native-fixtures/side-signal-scene/side-photos.jpg" target="_blank" rel="noopener">查看相邻原片 ↗</a></article>
+<article><small>V209 · 2026.12.06</small><h2>首帧灯罩与后方楼窗</h2><p>首帧近照中的三层遮光罩更清楚。全线广角的建筑色差从 14.27 升至 14.69。</p><a class="textlink" href="./native-fixtures/signal-window-scene/comparison.jpg" target="_blank" rel="noopener">查看高位灯近照 ↗</a></article>
+<article><small>V208 · 2026.12.06</small><h2>行人岛与斑马线</h2><p>在 2.5 秒对照斑马线磨损和路桩。起点细节有所改善，全线低分辨率回放中路面误差略升。</p><a class="textlink" href="./native-fixtures/island-paving-scene/island.jpg" target="_blank" rel="noopener">查看路面静态对照 ↗</a> · <a class="textlink" href="./native-fixtures/island-paving-scene/fixtures.jpg" target="_blank" rel="noopener">查看路桩与路牌 ↗</a></article>
+<article><small>V207 · 2026.12.06</small><h2>首帧高位灯间隙</h2><p>从首帧查看两组灯壳，拖到 1.5 秒检查竖缝。侧面灯壳和后方楼窗仍有模糊。</p><a class="textlink" href="./native-fixtures/separated-head-scene/comparison.jpg" target="_blank" rel="noopener">查看高位灯近照 ↗</a></article>
+<article><small>V206 · 2026.12.06</small><h2>街角灯杆与标牌</h2><p>沿不同车位测量灯壳、牌面和支架。放大可检查禁转箭头、围挡字样，以及银色立杆经过牌前时的遮挡。</p><a class="textlink" href="./native-fixtures/corner-fixtures-scene/corner.jpg" target="_blank" rel="noopener">查看街角红绿灯 ↗</a> · <a class="textlink" href="./native-fixtures/corner-fixtures-scene/signs.jpg" target="_blank" rel="noopener">查看牌面与围挡 ↗</a></article>
+<article><small>V205 · 2026.12.06</small><h2>铺装接缝与店面边缘</h2><p>用多个机位区分挡住墙面的高斯与真实杆件。17.5 秒的脚手架、4.5 秒的路缘和 5.5 秒的斑马线仍有可见误差。</p><a class="textlink" href="./native-fixtures/surface-depth-scene/remaining.jpg" target="_blank" rel="noopener">查看仍模糊的位置 ↗</a></article>
+<article><small>V204 · 2026.12.06</small><h2>行人和车辆遮挡后的路缘与店面</h2><p>对照原片中车辆经过前后的地面和墙面。四类表面的平均误差均下降，店招小字和部分窗框仍然模糊。</p><a class="textlink" href="./native-fixtures/revealed-street-scene/reveal.jpg" target="_blank" rel="noopener">实拍与重建静态对照 ↗</a></article>
+<article><small>首帧实验 · 2026.12.04</small><h2>首帧路口标识</h2><p>用首段多视角实拍修复五块路牌。向车头左侧看单行道牌和红色停车牌，右侧可看绿色街名牌。</p></article>
+<article><small>首帧实验 · 2026.12.04</small><h2>行车空间与首帧天空</h2><p>用四处高分辨率实拍区分天空和楼顶，沿实测轨迹清理车前漂浮点。可在首帧对照楼顶白边和斑马线。</p></article>
+<article><small>车头遮挡 · 2026.12.04</small><h2>清理 18–30 秒车前视线</h2><p>用同路段的多视角实拍重建末段街道，清除侵入车头视线的近场高斯。逐帧检查覆盖了从 18 秒到终点的 288 帧。</p></article>
+<article><small>车头遮挡 · 2026.12.04</small><h2>清理 9–10 秒车前视线</h2><p>剔除侵入行车空间的高斯，用多视角实拍路面补齐车道。8.5 至 10.5 秒逐帧核对了正前方的近场遮挡。</p></article>
+<article><small>快速重建 · 2026.12.04</small><h2>快速重建 · 天空与路面</h2><p>本机从原片重新定位、分割并拟合。该天空实验三次导出耗时 9.66、8.58、9.31 秒，预览使用第二次模型。终点建筑仍比斑马线修复版模糊。</p></article>
+<article><small>路面修复 · 2026.12.04</small><h2>首帧斑马线实拍修复</h2><p>用起点前后的实拍路面补纹理。首帧车头前方固定取样区的平均颜色误差从 24.08 降至 12.87，条纹边缘仍比原片柔和。</p></article>
+<article><small>天空复核 · 2026.12.04</small><h2>首段天际线复核</h2><p>用更清晰的原片区分楼顶与天空，再从多个车位复查。相比街廓细节版，首帧天空标注区的不透明像素由 29,119 降至 20,625。部分楼顶仍有白边。</p></article>
+<article><small>首帧实验 · 2026.12.03</small><h2>跨视角天空与车前路面</h2><p>在 720 像素首帧正前方的天空标注区，近白像素从 16,520 降至 898。车前中央下方选区的高饱和彩点从 485 降至 0。补面含多时刻实拍与 26,062 个插值网格，部分车影和白边仍可见。</p></article>
+<article><small>速度实验 · 2026.12.03</small><h2>原片至高斯导出</h2><p>同机旧流程为 920.48 秒。快速配置三次为 9.91、9.06 和 8.84 秒，中位加速 101.56 倍。快速版全段静态指标为 15.01 dB，首帧优先版为 17.49 dB，后者导出用时 44.09 秒。画质修复另有后处理耗时。</p></article>
+<article><small>原生场景 · V192</small><h2>信号灯与沿街店面</h2><p>V192 默认显示蓝色 Tesla。可切换车头对照查看起点的高位信号灯、10 秒货车后方的橱窗和 22 秒的街角。</p></article>
+<article><small>走廊重建 · V98 / V126</small><h2>重访被遮住的路口</h2><p>利用车辆通过之后的原片重建路面，再检查路缘、站牌、斑马线与终点暗块。</p></article>
+</div></section>
+</main>
+<dialog id="library"><div class="dialog-head"><div><p class="location">场景管理</p><h2>版本列表</h2></div><button id="closeLibrary" aria-label="关闭版本列表">×</button></div><div class="searchrow"><input id="query" type="search" autocomplete="off" aria-label="搜索版本编号或名称" placeholder="搜索版本编号或名称"><select id="kind" aria-label="版本类型"><option value="all">全部类型</option><option value="native">原生交互</option><option value="movie">录制实验</option></select></div>
+<div class="filterbar"><div class="seg"><button id="featured" aria-pressed="true">重点版本</button><button id="allVersions" aria-pressed="false">全部版本</button></div><output id="found"></output></div><div id="catalogList"></div></dialog>
+</body></html>

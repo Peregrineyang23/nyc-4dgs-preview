@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#172d28"><link rel="icon" href="data:,"><title>第五大道 · 4DGS 预览</title><style>html{background:#172d28;color:#f3f4eb;font:16px/1.6 system-ui,sans-serif}main{max-width:38rem;margin:15vh auto;padding:2rem}h1{font-size:clamp(2rem,6vw,3.5rem)}a{color:#a9e0ca}</style></head>
+<body><main><h1>第五大道 · V243</h1><p id="status" role="status">正在打开交互街景…</p><p><a href="./local-study/nyc-review-studio/native-fixtures/tiffany-sheet-scene/comparison.jpg">查看原片与重建对照图</a></p></main>
+<script type="module">
+const status=document.querySelector('#status');
+try{
+ if(!('serviceWorker' in navigator))throw Error('This browser does not support service workers.');
+ const firstControl=navigator.serviceWorker.controller?Promise.resolve():new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));
+ await navigator.serviceWorker.register('./worker.js');await navigator.serviceWorker.ready;await firstControl;
+ const scene=new URL('./local-study/nyc-review-studio/index.html',location.href);
+ scene.search=location.search;scene.searchParams.set('version','v243');if(!scene.searchParams.has('layout'))scene.searchParams.set('layout','scene');scene.hash=location.hash||'preview';
+ location.replace(scene);
+}catch(e){status.textContent='未能初始化场景资源。请用支持 WebGL 2 和 Service Worker 的浏览器打开此页。 '+e.message;}
+</script></body></html>
